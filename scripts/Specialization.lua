@@ -1757,13 +1757,12 @@ function AutoDrive:updateAutoDriveLights(switchOff)
         local isInBunkerSilo              = false
         local isOnField                   = ( self.getIsOnField ~= nil and self:getIsOnField() )
 
-        if AutoDrive.getSetting("useWorkLightsLoading", self) then
-            isInRangeToLoadUnloadTarget = AutoDrive.isInRangeToLoadUnloadTarget(self)
+        if self.ad.lightsInRange == nil or ((g_updateLoopIndex + self.id) % AutoDrive.PERF_FRAMES == 0) then
+            self.ad.lightsInRange = AutoDrive.getSetting("useWorkLightsLoading", self) and AutoDrive.isInRangeToLoadUnloadTarget(self) or false
+            self.ad.lightsInSilo = AutoDrive.getSetting("useWorkLightsSilo", self) and AutoDrive.isVehicleInBunkerSiloArea(self) or false
         end
-
-        if AutoDrive.getSetting("useWorkLightsSilo", self) then
-            isInBunkerSilo = AutoDrive.isVehicleInBunkerSiloArea(self)
-        end
+        isInRangeToLoadUnloadTarget = self.ad.lightsInRange
+        isInBunkerSilo = self.ad.lightsInSilo
 
         if self.updateAutomaticLights ~= nil then
             self:updateAutomaticLights(not g_currentMission.environment.isSunOn, isOnField or isInRangeToLoadUnloadTarget or isInBunkerSilo)
