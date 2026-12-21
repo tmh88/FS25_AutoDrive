@@ -89,7 +89,7 @@ end
 function ADCollisionDetectionModule:detectAdTrafficOnRoute()
     local wayPoints, currentWayPoint = self.vehicle.ad.drivePathModule:getWayPoints()
     if self.vehicle.ad.stateModule:isActive() and wayPoints ~= nil and self.vehicle.ad.drivePathModule:isOnRoadNetwork() then
-        if (g_updateLoopIndex % AutoDrive.PERF_FRAMES == 0) then
+        if ((g_updateLoopIndex + self.vehicle.id) % AutoDrive.PERF_FRAMES == 0) then
             self.trafficVehicle = nil
             local idToCheck = 0
             local alreadyOnDualRoute = false
