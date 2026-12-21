@@ -328,7 +328,7 @@ function ADStateModule:update(dt)
         end
     end
 
-    if g_server ~= nil then
+    if g_server ~= nil and ((g_updateLoopIndex + self.vehicle.id) % AutoDrive.PERF_FRAMES == 0) then
         if self.vehicle.ad.isRegisterdHarvester or (self:getMode() == AutoDrive.MODE_UNLOAD and self.active) then
             if self.vehicle.ad.isRegisterdHarvester then
                 if ADHarvestManager:hasHarvesterPotentialUnloaders(self.vehicle) ~= self.harversterPairingOk then
