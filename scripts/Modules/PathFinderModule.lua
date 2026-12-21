@@ -871,7 +871,9 @@ function PathFinderModule:update(dt)
                     end
                 end
             end
-            local count = 0
+            -- dedicated server: carry on counting where the last time limited frame stopped
+            local count = self.timeLimitedCount or 0
+            self.timeLimitedCount = nil
             while next(self.openset) do
                 count = count + 1
                 if count > 10000 then
@@ -908,6 +910,13 @@ function PathFinderModule:update(dt)
                 if current then self.closedset[current] = true end
                 local from_node = self.came_from[current]
                 self:get_neighbors(current, from_node, add_neighbor_fn)
+                if g_dedicatedServer ~= nil and count <= (ADScheduler:getStepsPerFrame() * PathFinderModule.NEW_PF_STEP_FACTOR) and netGetTime() - diffNetTime >= 8 then
+                    -- dedicated server: 8 ms used, finish this step in the next frame
+                    self.diffOverallNetTime = self.diffOverallNetTime + netGetTime() - diffNetTime
+                    self.timeLimitedCount = count
+                    self.steps = self.steps - 1
+                    return
+                end
                 if count > (ADScheduler:getStepsPerFrame() * PathFinderModule.NEW_PF_STEP_FACTOR) then
                     diffNetTime = netGetTime() - diffNetTime
                     self.diffOverallNetTime = self.diffOverallNetTime + diffNetTime
