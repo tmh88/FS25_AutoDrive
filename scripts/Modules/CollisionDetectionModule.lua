@@ -66,7 +66,7 @@ function ADCollisionDetectionModule:detectObstacle()
         end
     end
 
-    if (g_updateLoopIndex % AutoDrive.PERF_FRAMES == 0) then
+    if ((g_updateLoopIndex + self.vehicle.id) % AutoDrive.PERF_FRAMES == 0) then
         local excludedList = self.vehicle.ad.taskModule:getActiveTask():getExcludedVehiclesForCollisionCheck()
 
         local box = self.vehicle.ad.sensors.frontSensorDynamicLong:getBoxShape()
